@@ -1,0 +1,20 @@
+{
+  "123": {
+    "employee_id": "123",
+    "name": "Madhumitha",
+    "department": "IT",
+    "registered_at": "22 Jun 2026, 09:30 PM"
+  },
+  "1123": {
+    "employee_id": "1123",
+    "name": "kalai",
+    "department": "Human Resources",
+    "registered_at": "22 Jun 2026, 08:12 PM"
+  },
+  "1234": {
+    "employee_id": "1234",
+    "name": "mitha",
+    "department": "Information Technology",
+    "registered_at": "22 Jun 2026, 08:37 PM"
+  }
+}

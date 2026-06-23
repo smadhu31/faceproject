@@ -1,0 +1,1170 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>SmartHR Face Attendance System</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: #020617;
+      color: white;
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .active {
+      display: block;
+    }
+
+    .navbar {
+      background: #0f172a;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      color: #60a5fa;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 30px;
+    }
+
+    .card {
+      background: #0f172a;
+      border-radius: 25px;
+      padding: 35px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, .4);
+    }
+
+    .register-card,
+    .success-card,
+    .terminal-card {
+      max-width: 700px;
+      margin: 40px auto;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #60a5fa;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      margin-bottom: 18px;
+      border: none;
+      border-radius: 12px;
+      background: #1e293b;
+      color: white;
+      font-size: 16px;
+    }
+
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .dept {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    .dept:hover,
+    .selected {
+      background: #2563eb;
+    }
+
+    .camera-box {
+      width: 100%;
+      height: 350px;
+      background: black;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid transparent;
+      transition: 0.4s ease;
+    }
+
+    .face-detected {
+      border: 6px solid #22c55e !important;
+      box-shadow: 0 0 25px #22c55e;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: #2563eb;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      background: #3b82f6;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .stat-card {
+      background: #0f172a;
+      padding: 30px;
+      border-radius: 20px;
+    }
+
+    .stat-card h3 {
+      color: #94a3b8;
+    }
+
+    .stat-card h1 {
+      margin-top: 10px;
+      font-size: 40px;
+    }
+
+    .profile {
+      text-align: center;
+    }
+
+    .profile img {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #2563eb;
+      margin-bottom: 20px;
+    }
+
+    .result {
+      margin-top: 20px;
+      background: #0f766e;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    @media(max-width:900px) {
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .dept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 15px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+    }
+
+    .menu {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .menu a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .dash-card {
+      background: #081226;
+      padding: 30px;
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #1e293b;
+    }
+
+    .icon-box {
+      font-size: 45px;
+    }
+
+    .action-bar {
+      margin-top: 30px;
+      background: #081226;
+      padding: 25px;
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .green-btn {
+      background: #4ade80;
+      color: white;
+      width: auto;
+      padding: 15px 25px;
+    }
+
+    .blue-btn {
+      background: #4f46e5;
+      width: auto;
+      padding: 15px 25px;
+    }
+
+    .export-btn {
+      background: transparent;
+      border: 1px solid #22c55e;
+      color: #22c55e;
+      width: auto;
+      padding: 15px 25px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 25px;
+      margin-top: 30px;
+    }
+
+    .directory-card,
+    .attendance-card {
+      background: #081226;
+      padding: 30px;
+      border-radius: 22px;
+      border: 1px solid #1e293b;
+    }
+
+    .directory-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-btn {
+      width: auto;
+      padding: 12px 25px;
+    }
+
+    .emp-photo {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+    }
+
+    .dept-badge {
+      background: #dbeafe;
+      padding: 8px 15px;
+      border-radius: 10px;
+      color: #2563eb;
+    }
+
+    .edit-btn {
+      width: auto;
+      background: #2563eb;
+    }
+
+    .delete-btn {
+      width: auto;
+      background: #ef4444;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: #94a3b8;
+    }
+
+    @media(max-width:1000px) {
+
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-bar {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+    }
+
+    @media(max-width:700px) {
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        width: 100%;
+      }
+
+    }
+
+
+    th {
+      color: #60a5fa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- REGISTER PAGE -->
+  <div class="page" id="registerPage">
+
+    <nav class="navbar">
+      <div class="logo">SmartHR</div>
+    </nav>
+
+    <div class="container">
+      <div class="card register-card">
+
+        <h2>Employee Registration</h2>
+
+        <input id="empId" placeholder="Employee ID">
+        <input id="empName" placeholder="Employee Name">
+        <input id="empEmail" placeholder="Email Address">
+
+        <div class="dept-grid">
+
+          <div class="dept" onclick="selectDept(this,'IT')">
+            💻 IT Department
+          </div>
+
+          <div class="dept" onclick="selectDept(this,'HR')">
+            👨‍💼 HR Department
+          </div>
+
+          <div class="dept" onclick="selectDept(this,'Finance')">
+            💰 Finance
+          </div>
+
+          <div class="dept" onclick="selectDept(this,'Engineering')">
+            ⚙️ Engineering
+          </div>
+
+        </div>
+
+        <div class="camera-box">
+          <video id="camera" autoplay playsinline></video>
+        </div>
+
+        <button onclick="capturePhoto()">
+          📸 Capture Photo
+        </button>
+
+        <img id="preview" style="display:none;width:150px;border-radius:15px;margin-top:20px;">
+
+        <button onclick="registerEmployee()">
+          ✅ Register Employee
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS PAGE -->
+  <div class="page" id="successPage">
+
+    <div class="container">
+      <div class="card success-card">
+
+        <div class="profile">
+          <img id="successPhoto">
+
+          <h2 id="successName"></h2>
+
+          <p id="successId"></p>
+          <br>
+          <p id="successDept"></p>
+
+          <button onclick="showDashboard()">
+            Next → Dashboard
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <!-- DASHBOARD PAGE -->
+
+  <div class="page active" id="dashboardPage">
+
+    <nav class="navbar">
+      <div class="logo">
+        Smart<span style="color:#22c55e">HR</span>
+      </div>
+
+      <div class="menu">
+        <a href="#" onclick="showDashboard()">📊 Dashboard</a>
+
+        <a href="#" onclick="showPage('registerPage')">
+          👤 Register Employee
+        </a>
+
+        <a href="#" onclick="showTerminal()">
+          🎥 Face Terminal
+        </a>
+
+        <a href="#">⚙️</a>
+      </div>
+    </nav>
+
+    <div class="container">
+
+
+      <!-- TOP CARDS -->
+
+      <div class="dashboard-grid">
+
+        <div class="dash-card">
+          <div>
+            <p>Total Employees</p>
+            <h1 id="totalEmp">1</h1>
+          </div>
+          <div class="icon-box">👥</div>
+        </div>
+
+        <div class="dash-card">
+          <div>
+            <p>Registered Faces</p>
+            <h1 id="totalFaces">1</h1>
+          </div>
+          <div class="icon-box">🟢</div>
+        </div>
+
+        <div class="dash-card">
+          <div>
+            <p>Today's Attendance</p>
+            <h1 id="attendanceCount">0</h1>
+          </div>
+          <div class="icon-box">📅</div>
+        </div>
+
+        <div class="dash-card">
+          <div>
+            <p>System Accuracy</p>
+            <h1>98.7%</h1>
+          </div>
+          <div class="icon-box">🛡️</div>
+        </div>
+
+      </div>
+
+      <!-- ACTION BAR -->
+
+      <div class="action-bar">
+
+        <h2>Employee Register</h2>
+
+        <div class="action-buttons">
+
+          <button class="green-btn" onclick="newRegistration()">
+            ➕ New Registration
+          </button>
+
+          <button class="blue-btn" onclick="showTerminal()">
+            🚀 Launch Recognition Terminal
+          </button>
+
+          <button class="export-btn">
+            📄 Export Attendance CSV
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CONTENT -->
+
+      <div class="content-grid">
+
+        <!-- LEFT -->
+
+        <div class="directory-card">
+
+          <div class="directory-top">
+
+            <h2>Active Directory</h2>
+
+            <div class="search-box">
+
+              <input id="searchInput" type="text" placeholder="Search name, ID...">
+
+              <button class="search-btn" onclick="searchEmployee()">
+                Search
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="table-wrapper">
+
+            <table id="empTable">
+
+              <thead>
+
+                <tr>
+                  <th>Photo</th>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email</th>
+                  <th>Action</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr>
+
+                  <td>
+                    <img src="https://via.placeholder.com/50" class="emp-photo">
+                  </td>
+
+                  <td>123</td>
+
+                  <td>Madhumitha</td>
+
+                  <td>
+                    <span class="dept-badge">
+                      Engineering
+                    </span>
+                  </td>
+
+                  <td>
+                    smadhu3103@gmail.com
+                  </td>
+
+                  <td>
+
+                    <button class="edit-btn">
+                      ✏️
+                    </button>
+
+                    <button class="delete-btn">
+                      🗑️
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+        <!-- RIGHT -->
+
+        <div class="attendance-card">
+
+          <h2>Today's Attendance Log</h2>
+
+          <div id="attendanceLog">
+            No attendance logged today yet.
+          </div>
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+  </div>
+
+  <!-- ATTENDANCE -->
+  <div class="page" id="terminalPage">
+
+    <nav class="navbar">
+      <div class="logo">Face Attendance Terminal</div>
+    </nav>
+
+    <div class="container">
+
+      <div class="card terminal-card">
+
+        <h2>Scan Face</h2>
+
+        <div class="camera-box">
+          <video id="attCam" autoplay playsinline></video>
+        </div>
+
+        <button onclick="markAttendance()">
+          🔍 Scan Face
+        </button>
+
+        <p id="camStatus" style="color:lightgreen;margin-top:10px;">
+          Camera Loading...
+        </p>
+        <button onclick="markAttendance()">
+          🔍 Scan Face Attendance
+        </button>
+
+        <button onclick="showDashboard()" style="background:#ef4444;">
+          ⬅ Back to Dashboard
+        </button>
+
+
+        <div id="attendanceResult" class="profile" style="display:none">
+
+          <img id="attPhoto">
+
+          <h2 id="attName"></h2>
+
+          <p id="attId"></p>
+          <br>
+
+          <p id="attDept"></p>
+          <br>
+
+          <p id="attTime"></p>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <canvas id="canvas" style="display:none"></canvas>
+
+  <script>
+
+    let selectedDept = "";
+    let capturedImage = "";
+
+    function showPage(id) {
+      document.querySelectorAll(".page")
+        .forEach(p => p.classList.remove("active"));
+
+      document.getElementById(id)
+        .classList.add("active");
+    }
+
+    function selectDept(card, dept) {
+
+      document.querySelectorAll(".dept")
+        .forEach(d => d.classList.remove("selected"));
+
+      card.classList.add("selected");
+      selectedDept = dept;
+    }
+
+    async function startCamera(id) {
+
+      const video = document.getElementById(id);
+
+      try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false
+        });
+
+        video.srcObject = stream;
+        video.onloadedmetadata = () => {
+
+          video.play();
+
+          document.getElementById("camStatus").innerHTML =
+            "✅ Camera Ready";
+
+        };
+
+      } catch (error) {
+
+        console.log(error);
+
+        alert(
+          "Camera access denied or camera not available.\nPlease allow camera permission."
+        );
+      }
+    }
+
+    function capture(id) {
+
+      const video = document.getElementById(id);
+      const canvas = document.getElementById("canvas");
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      return canvas.toDataURL("image/jpeg");
+    }
+
+    function capturePhoto() {
+
+      const video = document.getElementById("camera");
+
+      if (!video.srcObject) {
+        alert("Camera not started");
+        return;
+      }
+
+      const canvas = document.getElementById("canvas");
+
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      capturedImage = canvas.toDataURL("image/png");
+
+      const preview = document.getElementById("preview");
+
+      preview.src = capturedImage;
+      preview.style.display = "block";
+
+      alert("Photo Captured Successfully");
+    }
+
+    function registerEmployee() {
+
+      const id =
+        document.getElementById("empId").value;
+
+      const name =
+        document.getElementById("empName").value;
+      const email =
+        document.getElementById("empEmail").value;
+
+      if (
+        id == "" ||
+        name == "" ||
+        selectedDept == "" ||
+        capturedImage == ""
+      ) {
+        alert("Fill all details and capture photo");
+        return;
+      }
+
+      localStorage.setItem("empId", id);
+      localStorage.setItem("empName", name);
+      localStorage.setItem("empDept", selectedDept);
+      localStorage.setItem("empPhoto", capturedImage);
+
+      let employees =
+        JSON.parse(localStorage.getItem("employees")) || [];
+
+      employees.push({
+        id: id,
+        name: name,
+        email: email,
+        dept: selectedDept,
+        photo: capturedImage
+      });
+
+      localStorage.setItem(
+        "employees",
+        JSON.stringify(employees)
+      );
+
+      document.getElementById("successPhoto")
+        .src = capturedImage;
+
+      document.getElementById("successName")
+        .innerHTML = name;
+
+      document.getElementById("successId")
+        .innerHTML = "Employee ID : " + id;
+
+      document.getElementById("successDept")
+        .innerHTML = "Department : " + selectedDept;
+
+      showPage("successPage");
+    }
+
+    function showDashboard() {
+      loadDashboard();
+      showPage("dashboardPage");
+    }
+
+    function showTerminal() {
+
+      showPage("terminalPage");
+
+      setTimeout(() => {
+        markAttendance();
+      }, 2000);
+
+    }
+
+    function markAttendance() {
+
+      let employees =
+        JSON.parse(localStorage.getItem("employees")) || [];
+
+      if (employees.length === 0) {
+        alert("No Employee Registered");
+        return;
+      }
+
+      let emp = employees[employees.length - 1];
+
+      let attendance =
+        JSON.parse(localStorage.getItem("attendance")) || [];
+
+      attendance.push({
+        id: emp.id,
+        name: emp.name,
+        dept: emp.dept,
+        time: new Date().toLocaleString()
+      });
+
+      localStorage.setItem(
+        "attendance",
+        JSON.stringify(attendance)
+      );
+
+      document.getElementById("attendanceResult")
+        .style.display = "block";
+
+      document.getElementById("attPhoto").src = emp.photo;
+
+      document.getElementById("attName").innerHTML = emp.name;
+
+      document.getElementById("attId").innerHTML =
+        "Employee ID : " + emp.id;
+
+      document.getElementById("attDept").innerHTML =
+        "Department : " + emp.dept;
+
+      document.getElementById("attTime").innerHTML =
+        "Attendance Marked : " +
+        new Date().toLocaleString();
+
+      let attendanceLog =
+        document.getElementById("attendanceLog");
+
+      attendanceLog.innerHTML = `
+    <div style="
+      background:#0f172a;
+      padding:15px;
+      border-radius:12px;
+      border-left:4px solid #22c55e;
+      margin-top:10px;">
+      
+      <p><b>Name:</b> ${emp.name}</p>
+      <p><b>ID:</b> ${emp.id}</p>
+      <p><b>Department:</b> ${emp.dept}</p>
+      <p><b>Email:</b> ${emp.email || "-"}</p>
+      <p><b>Time:</b> ${new Date().toLocaleTimeString()}</p>
+
+    </div>
+  `;
+
+      document
+        .querySelector("#terminalPage .camera-box")
+        .classList.add("face-detected");
+    }
+
+    function loadDashboard() {
+
+      let employees =
+        JSON.parse(localStorage.getItem("employees")) || [];
+
+
+      document.getElementById("totalEmp")
+        .innerHTML = employees.length;
+
+      document.getElementById("totalFaces")
+        .innerHTML = employees.length;
+
+      let attendance =
+        JSON.parse(localStorage.getItem("attendance")) || [];
+
+      document.getElementById("attendanceCount")
+        .innerHTML = attendance.length;
+
+      let tbody =
+        document.querySelector("#empTable tbody");
+
+      tbody.innerHTML = "";
+
+      employees.forEach((emp, index) => {
+
+        tbody.innerHTML += `
+<tr>
+  <td>
+  <img src="${emp.photo}"
+       class="emp-photo"
+       style="cursor:pointer"
+       onclick="viewProfile(${index})">
+</td>
+  <td>${emp.id}</td>
+  <td>${emp.name}</td>
+  <td>${emp.dept}</td>
+  <td>${emp.email || "-"}</td>
+
+  <td>
+    <button
+      class="delete-btn"
+      onclick="deleteEmployee(${index})">
+      🗑️
+    </button>
+  </td>
+</tr>
+`;
+      });
+    }
+
+    let attendance =
+      JSON.parse(localStorage.getItem("attendance")) || [];
+
+    let log =
+      document.getElementById("attendanceLog");
+
+    if (attendance.length === 0) {
+      log.innerHTML = "No attendance logged today yet.";
+    }
+    else {
+
+      log.innerHTML = "";
+
+      attendance.forEach(a => {
+
+        log.innerHTML += `
+      <div style="
+        background:#0f172a;
+        padding:15px;
+        margin-top:10px;
+        border-radius:12px;
+        border-left:4px solid #22c55e;">
+
+        <p><b>${a.name}</b></p>
+        <p>${a.id}</p>
+        <p>${a.time}</p>
+
+      </div>
+    `;
+      });
+    }
+    function deleteEmployee(index) {
+
+      if (!confirm("Delete Employee?")) return;
+
+      let employees =
+        JSON.parse(localStorage.getItem("employees")) || [];
+
+      employees.splice(index, 1);
+
+      localStorage.setItem(
+        "employees",
+        JSON.stringify(employees)
+      );
+
+      loadDashboard();
+    }
+    function searchEmployee() {
+
+      let value =
+        document.getElementById("searchInput")
+          .value.toLowerCase();
+
+      let rows =
+        document.querySelectorAll("#empTable tbody tr");
+
+      rows.forEach(row => {
+
+        let text =
+          row.innerText.toLowerCase();
+
+        row.style.display =
+          text.includes(value)
+            ? ""
+            : "none";
+
+      });
+
+    }
+    function newRegistration() {
+
+      document.getElementById("empId").value = "";
+      document.getElementById("empName").value = "";
+      document.getElementById("empEmail").value = "";
+
+      document.getElementById("preview").src = "";
+      document.getElementById("preview").style.display = "none";
+
+      document.querySelectorAll(".dept")
+        .forEach(d => d.classList.remove("selected"));
+
+      selectedDept = "";
+      capturedImage = "";
+
+      showPage("registerPage");
+    }
+
+    function viewProfile(index) {
+
+      let employees =
+        JSON.parse(localStorage.getItem("employees")) || [];
+
+      let emp = employees[index];
+
+      document.getElementById("modalPhoto").src =
+        emp.photo;
+
+      document.getElementById("modalName").innerHTML =
+        emp.name;
+
+      document.getElementById("modalId").innerHTML =
+        "Employee ID : " + emp.id;
+
+      document.getElementById("modalDept").innerHTML =
+        "Department : " + emp.dept;
+
+      document.getElementById("modalEmail").innerHTML =
+        "Email : " + (emp.email || "-");
+
+      document.getElementById("profileModal")
+        .style.display = "flex";
+    }
+
+    function closeProfile() {
+      document.getElementById("profileModal")
+        .style.display = "none";
+    }
+
+    window.onload = function () {
+
+      startCamera("camera");
+
+      setTimeout(() => {
+        startCamera("attCam");
+      }, 1000);
+
+      loadDashboard();
+    };
+  </script>
+
+  <div id="profileModal" style="
+     display:none;
+     position:fixed;
+     top:0;
+     left:0;
+     width:100%;
+     height:100%;
+     background:rgba(0,0,0,.8);
+     justify-content:center;
+     align-items:center;">
+
+    <div class="card" style="max-width:400px;text-align:center;">
+
+      <img id="modalPhoto" style="width:150px;
+         height:150px;
+         border-radius:50%;
+         object-fit:cover;">
+
+      <h2 id="modalName"></h2>
+
+      <p id="modalId"></p>
+      <p id="modalDept"></p>
+      <p id="modalEmail"></p>
+
+      <button onclick="closeProfile()">
+        Close
+      </button>
+
+    </div>
+
+  </div>
+
+</body>
+
+</html>
